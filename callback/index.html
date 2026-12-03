@@ -2,15 +2,26 @@
 <html lang="en"><head><meta charset="utf-8"><title>NodeRed-PLC - Login</title></head><body>
 <h1 id="h">Login</h1>
 <p id="t"></p>
-<p><code id="c" style="font-size:1.2em"></code></p>
+<p><code id="c" style="font-size:1.1em;word-break:break-all"></code></p>
+<p id="links"></p>
 <p>Full parameters received:</p>
 <pre id="all"></pre>
 <script>
+var NR_HTTPS = 'https://192.168.60.20:1881/volvo-code';
+var NR_HTTP = 'http://192.168.60.20:1880/volvo-code';
 var q = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
 var code = q.get('code'), err = q.get('error');
-if (code) { document.getElementById('h').textContent = 'Login complete'; document.getElementById('t').textContent = 'Copy this code into Node-RED (valid for a few minutes only):'; document.getElementById('c').textContent = code; }
-else if (err) { document.getElementById('h').textContent = 'Login error'; document.getElementById('t').textContent = err + ': ' + (q.get('error_description') || ''); }
-else { document.getElementById('t').textContent = 'No code in URL.'; }
-var lines = []; q.forEach(function (v, k) { if (k) lines.push(k + ' = ' + v); }); document.getElementById('all').textContent = lines.join('\n') || '(none)';
+if (code) {
+document.getElementById('h').textContent = 'Login complete - sending code to Node-RED...';
+document.getElementById('t').textContent = 'If nothing happens, click one of the links below quickly (code is valid about 1 minute):';
+document.getElementById('c').textContent = code;
+var e = encodeURIComponent(code);
+document.getElementById('links').innerHTML = '<a href="' + NR_HTTPS + '?code=' + e + '">Send via HTTPS (port 1881)</a> | <a href="' + NR_HTTP + '?code=' + e + '">Send via HTTP (port 1880)</a>';
+setTimeout(function () { location.href = NR_HTTPS + '?code=' + e; }, 800);
+} else if (err) {
+document.getElementById('h').textContent = 'Login error';
+document.getElementById('t').textContent = err + ': ' + (q.get('error_description') || '');
+} else { document.getElementById('t').textContent = 'No code in URL.'; }
+var lines = []; q.forEach(function (v, k) { if (k && k !== 'code') lines.push(k + ' = ' + v); }); document.getElementById('all').textContent = lines.join('\n') || '(none)';
 </script>
 </body></html>
