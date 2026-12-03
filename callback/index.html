@@ -1,7 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>NodeRed-PLC - Login complete</title></head><body>
-<h1>Login complete</h1>
-<p>Copy this code into Node-RED (valid for a few minutes only):</p>
+<html lang="en"><head><meta charset="utf-8"><title>NodeRed-PLC - Login</title></head><body>
+<h1 id="h">Login</h1>
+<p id="t"></p>
 <p><code id="c" style="font-size:1.2em"></code></p>
-<script>document.getElementById('c').textContent = new URLSearchParams(location.search).get('code') || '(no code in URL)';</script>
+<p>Full parameters received:</p>
+<pre id="all"></pre>
+<script>
+var q = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
+var code = q.get('code'), err = q.get('error');
+if (code) { document.getElementById('h').textContent = 'Login complete'; document.getElementById('t').textContent = 'Copy this code into Node-RED (valid for a few minutes only):'; document.getElementById('c').textContent = code; }
+else if (err) { document.getElementById('h').textContent = 'Login error'; document.getElementById('t').textContent = err + ': ' + (q.get('error_description') || ''); }
+else { document.getElementById('t').textContent = 'No code in URL.'; }
+var lines = []; q.forEach(function (v, k) { if (k) lines.push(k + ' = ' + v); }); document.getElementById('all').textContent = lines.join('\n') || '(none)';
+</script>
 </body></html>
